@@ -35,10 +35,16 @@ The **Product Document** Plugin for *Sylius* allows you to attach documents (e.g
 1. Install the plugin via Composer
 
 ```bash
+composer config extra.symfony.allow-contrib true
 composer require bitexpert/sylius-product-document-plugin
 ```
 
-2. Enable the plugin
+Symfony Flex then enables the plugin and creates its config and routing files.
+
+<details>
+<summary>Not using Symfony Flex or contrib recipes? Do this manually</summary>
+
+1. Enable the plugin
 
 ```php
 <?php
@@ -50,7 +56,7 @@ return [
 ];
 ```
 
-3. Import config
+2. Import config
 
 ```yaml
 # config/packages/_sylius.yaml
@@ -60,7 +66,7 @@ imports:
     - { resource: "@BitExpertSyliusProductDocumentPlugin/config/config.yaml" }
 ```
 
-4. Import routing
+3. Import routing
 
 ```yaml
 # config/routes/bitexpert_product_document.yaml
@@ -71,7 +77,11 @@ bitexpert_product_document_shop:
     resource: "@BitExpertSyliusProductDocumentPlugin/config/routes/shop.yaml"
 ```
 
-5. Configure the `Product` entity in `src/Entity/Product/Product.php`
+</details>
+
+The following steps are always required, with or without Symfony Flex.
+
+2. Configure the `Product` entity in `src/Entity/Product/Product.php`
 
 Add the `BitExpert\SyliusProductDocumentPlugin\Model\HasProductDocumentsInterface` interface and the `BitExpert\SyliusProductDocumentPlugin\Entity\Trait\HasProductDocumentsTrait` trait to the entity.
 
@@ -110,7 +120,7 @@ class Product extends BaseProduct implements ProductInterface, HasProductDocumen
 }
 ```
 
-6. Update your database schema
+3. Update your database schema
 
 ```bash
 php bin/console doctrine:migrations:diff
