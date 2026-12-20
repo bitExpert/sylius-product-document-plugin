@@ -22,6 +22,7 @@ use BitExpert\SyliusProductDocumentPlugin\Form\Type\ProductDocumentType;
 use BitExpert\SyliusProductDocumentPlugin\Model\DocumentTypeInterface;
 use BitExpert\SyliusProductDocumentPlugin\Model\DocumentTypeTranslationInterface;
 use BitExpert\SyliusProductDocumentPlugin\Model\ProductDocumentInterface;
+use BitExpert\SyliusProductDocumentPlugin\Repository\DocumentTypeRepository;
 use Sylius\Bundle\CoreBundle\DependencyInjection\PrependDoctrineMigrationsTrait;
 use Sylius\Bundle\ResourceBundle\DependencyInjection\Extension\AbstractResourceExtension;
 use Sylius\Resource\Factory\TranslatableFactory;
@@ -64,6 +65,7 @@ final class BitExpertSyliusProductDocumentPluginExtension extends AbstractResour
                         'controller' => DocumentTypeController::class,
                         'factory' => TranslatableFactory::class,
                         'form' => DocumentTypeType::class,
+                        'repository' => DocumentTypeRepository::class,
                     ],
                     'translation' => [
                         'classes' => [
