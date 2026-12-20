@@ -3,4 +3,5 @@ bitexpert_product_document:
     form:
       document_type:
         code_required: Please enter a code
+        code_unique: A document type with this code already exists
         name_required: Please enter a name

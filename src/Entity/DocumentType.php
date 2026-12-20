@@ -18,10 +18,12 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Sylius\Resource\Model\TranslatableTrait;
 use Sylius\Resource\Model\TranslationInterface;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'bitexpert_sylius_document_type')]
+#[UniqueEntity(fields: ['code'], message: 'bitexpert_product_document.admin.form.document_type.code_unique')]
 class DocumentType implements DocumentTypeInterface
 {
     use TranslatableTrait {
