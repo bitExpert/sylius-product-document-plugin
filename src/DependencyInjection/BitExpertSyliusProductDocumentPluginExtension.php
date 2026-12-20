@@ -56,12 +56,6 @@ final class BitExpertSyliusProductDocumentPluginExtension extends AbstractResour
         $this->prependDoctrineMigrations($container);
 
         $container->prependExtensionConfig('sylius_resource', [
-            'mapping' => [
-                'paths' => [__DIR__ . '/../../src'],
-            ],
-        ]);
-
-        $container->prependExtensionConfig('sylius_resource', [
             'resources' => [
                 'bitexpert_product_document.document_type' => [
                     'classes' => [
