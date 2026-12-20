@@ -7,16 +7,16 @@ bitexpert_product_document_admin_document_type:
         redirect: index
         except: ['show']
     type: sylius.resource
-    prefix: /admin
+    prefix: '/%sylius_admin.path_name%'
 
 bitexpert_product_document_admin_product_document_download:
-    path: /admin/product-documents/{id}/download
+    path: '/%sylius_admin.path_name%/product-documents/{id}/download'
     methods: [GET]
     defaults:
         _controller: BitExpert\SyliusProductDocumentPlugin\Controller\ProductDocumentController::adminDownloadAction
 
 bitexpert_product_document_admin_document_type_update_positions:
-    path: /admin/document-types/update-positions
+    path: '/%sylius_admin.path_name%/document-types/update-positions'
     methods: [PUT]
     defaults:
         _controller: bitexpert_product_document.controller.document_type::updatePositionsAction
