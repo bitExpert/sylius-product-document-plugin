@@ -41,6 +41,12 @@ final class BitExpertSyliusProductDocumentPluginExtension extends AbstractResour
 
     public function load(array $configs, ContainerBuilder $container): void
     {
+        /** @var array{upload: array{mime_types: list<string>, max_size: positive-int|string}} $config */
+        $config = $this->processConfiguration(new Configuration(), $configs);
+
+        $container->setParameter('bitexpert_product_document.upload.mime_types', $config['upload']['mime_types']);
+        $container->setParameter('bitexpert_product_document.upload.max_size', $config['upload']['max_size']);
+
         $loader = new PhpFileLoader($container, new FileLocator(__DIR__ . '/../../config'));
         $loader->load('services.php');
     }
