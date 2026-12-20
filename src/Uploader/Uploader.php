@@ -32,9 +32,11 @@ final class Uploader implements UploaderInterface
             $this->filesystem->delete($document->getPath());
         }
 
+        $extension = $file->guessExtension();
+
         do {
             $hash = md5(uniqid((string) mt_rand(), true));
-            $path = $this->buildPath($hash . '.' . $file->guessExtension());
+            $path = $this->buildPath(null === $extension ? $hash : $hash . '.' . $extension);
         } while ($this->filesystem->fileExists($path));
 
         $document->setPath($path);
