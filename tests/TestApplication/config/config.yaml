@@ -12,10 +12,6 @@ sylius_product:
             classes:
                 model: Tests\BitExpert\SyliusProductDocumentPlugin\Entity\Product
 
-doctrine_migrations:
-    migrations_paths:
-        'BitExpertSyliusProductDocumentPlugin': '%kernel.project_dir%/../../../src/Migrations'
-
 doctrine:
     orm:
         entity_managers:

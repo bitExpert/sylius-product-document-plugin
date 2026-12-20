@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BitExpertSyliusProductDocumentPlugin;
+namespace BitExpert\SyliusProductDocumentPlugin\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;

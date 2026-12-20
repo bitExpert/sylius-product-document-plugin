@@ -112,8 +112,9 @@ class Product extends BaseProduct implements ProductInterface, HasProductDocumen
 
 6. Update your database schema
 
+The plugin ships its own migrations, which are registered automatically. Run them with:
+
 ```bash
-php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 

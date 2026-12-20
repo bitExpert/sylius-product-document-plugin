@@ -86,7 +86,7 @@ final class BitExpertSyliusProductDocumentPluginExtension extends AbstractResour
 
     protected function getMigrationsNamespace(): string
     {
-        return 'DoctrineMigrations';
+        return 'BitExpert\SyliusProductDocumentPlugin\Migrations';
     }
 
     protected function getMigrationsDirectory(): string
