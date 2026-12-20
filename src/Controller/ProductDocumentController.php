@@ -18,12 +18,22 @@ use BitExpert\SyliusProductDocumentPlugin\Uploader\UploaderInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Mime\MimeTypes;
 
 final readonly class ProductDocumentController
 {
+    private const array INLINE_MIME_TYPES = [
+        'application/pdf',
+        'image/gif',
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ];
+
     public function __construct(
         #[Autowire(service: 'bitexpert_product_document.repository.product_document')]
         private RepositoryInterface $productDocumentRepository,
@@ -69,14 +79,21 @@ final readonly class ProductDocumentController
         $info = pathinfo($path);
         $extension = strtolower($info['extension'] ?? '');
         $basename = $info['basename'] ?: 'document';
-        $disposition = $request->query->has('download') ? 'attachment; ' : '';
+        $mimeType = MimeTypes::getDefault()->getMimeTypes($extension)[0] ?? 'application/octet-stream';
+
+        // Only render known-safe types in the browser; everything else (e.g. SVG or HTML) is
+        // forced to download, so it cannot execute scripts in the shop's origin.
+        $disposition = $request->query->has('download') || !in_array($mimeType, self::INLINE_MIME_TYPES, true)
+            ? HeaderUtils::DISPOSITION_ATTACHMENT
+            : HeaderUtils::DISPOSITION_INLINE;
 
         return new Response(
             $this->uploader->getContent($document),
             Response::HTTP_OK,
             [
-                'Content-Type' => 'pdf' === $extension ? 'application/pdf' : "image/{$extension}",
-                'Content-Disposition' => "{$disposition}filename=\"{$basename}\"",
+                'Content-Type' => $mimeType,
+                'Content-Disposition' => HeaderUtils::makeDisposition($disposition, $basename),
+                'X-Content-Type-Options' => 'nosniff',
             ],
         );
     }
