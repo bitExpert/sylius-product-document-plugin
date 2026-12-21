@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace BitExpertSyliusProductDocumentPlugin;
 
 use Doctrine\DBAL\Schema\Schema;
-use Doctrine\Migrations\AbstractMigration;
+use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractMigration;
 
 final class Version20260626184550 extends AbstractMigration
 {
