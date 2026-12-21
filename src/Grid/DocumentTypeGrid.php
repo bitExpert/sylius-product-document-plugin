@@ -34,6 +34,7 @@ final class DocumentTypeGrid
     public function __invoke(GridBuilderInterface $gridBuilder): void
     {
         $gridBuilder
+            ->setRepositoryMethod('createListQueryBuilder')
             ->orderBy('position', 'asc')
             ->addField(
                 StringField::create('code')
@@ -63,7 +64,7 @@ final class DocumentTypeGrid
                 ),
             )
             ->addFilter(
-                StringFilter::create('search', ['translation.name'])
+                StringFilter::create('search', ['code', 'translation.name'])
                     ->setLabel('sylius.ui.search'),
             );
     }
