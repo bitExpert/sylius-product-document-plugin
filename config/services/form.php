@@ -27,7 +27,12 @@ return static function (ContainerConfigurator $container): void {
 
     $services
         ->set(ProductDocumentType::class)
-        ->args([ProductDocument::class, []])
+        ->args([
+            ProductDocument::class,
+            [],
+            param('bitexpert_product_document.upload.mime_types'),
+            param('bitexpert_product_document.upload.max_size'),
+        ])
         ->tag('form.type');
 
     $services

@@ -44,7 +44,7 @@
         "sylius-labs/coding-standard": "^4.4",
         "sylius-labs/suite-tags-extension": "^0.3",
         "sylius/sylius-rector": "^3.7",
-        "sylius/test-application": "^2.0.0@alpha",
+        "sylius/test-application": "^2.2.0-ALPHA.1@alpha",
         "symfony/browser-kit": "^6.4 || ^7.4",
         "symfony/debug-bundle": "^6.4 || ^7.4",
         "symfony/dotenv": "^6.4 || ^7.4",
@@ -59,6 +59,7 @@
         "vincentlanglet/twig-cs-fixer": "^4.0"
     },
     "conflict": {
+        "payum/core": "<1.7.3",
         "symfony/flex": "<2.4"
     },
     "config": {

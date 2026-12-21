@@ -19,9 +19,24 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints\File;
 
 final class ProductDocumentType extends AbstractResourceType
 {
+    /**
+     * @param list<string> $validationGroups
+     * @param list<string> $allowedMimeTypes
+     * @param positive-int|string $maxSize
+     */
+    public function __construct(
+        string $dataClass,
+        array $validationGroups,
+        private readonly array $allowedMimeTypes,
+        private readonly string|int $maxSize,
+    ) {
+        parent::__construct($dataClass, $validationGroups);
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -33,6 +48,14 @@ final class ProductDocumentType extends AbstractResourceType
             ->add('file', FileType::class, [
                 'label' => false,
                 'required' => false,
+                'constraints' => [
+                    new File(
+                        maxSize: $this->maxSize,
+                        mimeTypes: $this->allowedMimeTypes,
+                        // The product form validates in the "sylius" group only.
+                        groups: ['Default', 'sylius'],
+                    ),
+                ],
             ])
             ->add('documentVisibility', EnumType::class, [
                 'class' => DocumentVisibility::class,

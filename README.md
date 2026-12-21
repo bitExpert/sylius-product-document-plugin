@@ -117,6 +117,26 @@ php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 
+## Configuration
+
+Uploaded files are validated by their content. By default, PDF, common image formats (JPEG, PNG, GIF, WebP) and
+Office documents (DOCX, XLSX, PPTX) up to 10 MB are allowed. You can change this in your application config, e.g.
+in `config/packages/bitexpert_sylius_product_document.yaml`:
+
+```yaml
+bitexpert_sylius_product_document:
+    upload:
+        # replaces the default list
+        mime_types:
+            - application/pdf
+            - image/png
+            - image/jpeg
+        # bytes or a string like "500k" or "10M"
+        max_size: 5M
+```
+
+Make sure PHP's `upload_max_filesize` and `post_max_size` allow at least `max_size`.
+
 ## Tests
 
 You can run the unit tests with the following command (requires dependency installation):
