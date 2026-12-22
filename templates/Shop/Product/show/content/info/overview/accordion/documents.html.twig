@@ -1,7 +1,9 @@
 {% set product = hookable_metadata.context.product %}
+{% set product_documents = product.productDocuments is defined ? product.productDocuments.toArray : [] %}
+{% set visible_documents = product_documents|filter(document => document.documentVisibility.value == 'public' or app.user is not null) %}
 
-{% if product.productDocuments is defined and product.productDocuments is not empty %}
+{% if visible_documents is not empty %}
     <div class="accordion-item">
-        {% hook 'documents' %}
+        {% hook 'documents' with {visible_documents: visible_documents} %}
     </div>
 {% endif %}
