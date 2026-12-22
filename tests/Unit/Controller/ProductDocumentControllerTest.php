@@ -13,14 +13,22 @@ declare(strict_types=1);
 namespace Tests\BitExpert\SyliusProductDocumentPlugin\Unit\Controller;
 
 use BitExpert\SyliusProductDocumentPlugin\Controller\ProductDocumentController;
+use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentVisibility;
 use BitExpert\SyliusProductDocumentPlugin\Entity\ProductDocument;
 use BitExpert\SyliusProductDocumentPlugin\Uploader\UploaderInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sylius\Component\Channel\Context\ChannelContextInterface;
+use Sylius\Component\Core\Model\Channel;
+use Sylius\Component\Core\Model\ChannelInterface;
+use Sylius\Component\Core\Model\Product;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 final class ProductDocumentControllerTest extends TestCase
 {
@@ -66,17 +74,124 @@ final class ProductDocumentControllerTest extends TestCase
         self::assertSame('attachment; filename=ef.pdf', $response->headers->get('Content-Disposition'));
     }
 
+    #[Test]
+    public function itServesDocumentsOfEnabledProductsInTheCurrentChannelInTheShop(): void
+    {
+        $channel = new Channel();
+        $document = $this->createDocument($this->createProduct(true, $channel));
+
+        $response = $this->createControllerFor($document, $channel)->downloadAction(new Request(), 1);
+
+        self::assertSame('content', $response->getContent());
+    }
+
+    #[Test]
+    public function itDoesNotServeDocumentsOfDisabledProductsInTheShop(): void
+    {
+        $channel = new Channel();
+        $document = $this->createDocument($this->createProduct(false, $channel));
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->createControllerFor($document, $channel)->downloadAction(new Request(), 1);
+    }
+
+    #[Test]
+    public function itDoesNotServeDocumentsOfProductsOutsideTheCurrentChannelInTheShop(): void
+    {
+        $document = $this->createDocument($this->createProduct(true, new Channel()));
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->createControllerFor($document, new Channel())->downloadAction(new Request(), 1);
+    }
+
+    #[Test]
+    public function itDoesNotServeDocumentsWithoutProductInTheShop(): void
+    {
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->createControllerFor($this->createDocument(null), new Channel())->downloadAction(new Request(), 1);
+    }
+
+    #[Test]
+    public function itDoesNotServeLoggedInDocumentsToGuestsInTheShop(): void
+    {
+        $channel = new Channel();
+        $document = $this->createDocument($this->createProduct(true, $channel));
+        $document->setDocumentVisibility(DocumentVisibility::LOGGED_IN);
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->createControllerFor($document, $channel)->downloadAction(new Request(), 1);
+    }
+
+    #[Test]
+    public function itServesLoggedInDocumentsToLoggedInUsersInTheShop(): void
+    {
+        $channel = new Channel();
+        $document = $this->createDocument($this->createProduct(true, $channel));
+        $document->setDocumentVisibility(DocumentVisibility::LOGGED_IN);
+
+        $response = $this->createControllerFor($document, $channel, new InMemoryUser('shop@example.com', null))
+            ->downloadAction(new Request(), 1);
+
+        self::assertSame('content', $response->getContent());
+    }
+
+    #[Test]
+    public function itServesDocumentsOfDisabledProductsInTheAdmin(): void
+    {
+        $document = $this->createDocument($this->createProduct(false, new Channel()));
+
+        $response = $this->createControllerFor($document, new Channel())->adminDownloadAction(new Request(), 1);
+
+        self::assertSame('content', $response->getContent());
+    }
+
     private function createController(string $path): ProductDocumentController
     {
         $document = new ProductDocument();
         $document->setPath($path);
 
+        return $this->createControllerFor($document, new Channel());
+    }
+
+    private function createControllerFor(
+        ProductDocument $document,
+        ChannelInterface $currentChannel,
+        ?UserInterface $user = null,
+    ): ProductDocumentController {
         $repository = $this->createStub(RepositoryInterface::class);
         $repository->method('find')->willReturn($document);
 
         $uploader = $this->createStub(UploaderInterface::class);
         $uploader->method('getContent')->willReturn('content');
 
-        return new ProductDocumentController($repository, $uploader, $this->createStub(Security::class));
+        $security = $this->createStub(Security::class);
+        $security->method('getUser')->willReturn($user);
+
+        $channelContext = $this->createStub(ChannelContextInterface::class);
+        $channelContext->method('getChannel')->willReturn($currentChannel);
+
+        return new ProductDocumentController($repository, $uploader, $security, $channelContext);
+    }
+
+    private function createProduct(bool $enabled, ChannelInterface $channel): Product
+    {
+        $product = new Product();
+        $product->setEnabled($enabled);
+        $product->addChannel($channel);
+
+        return $product;
+    }
+
+    private function createDocument(?Product $product): ProductDocument
+    {
+        $document = new ProductDocument();
+        $document->setPath('ab/cd/ef.pdf');
+        $document->setProduct($product);
+
+        return $document;
     }
 }
