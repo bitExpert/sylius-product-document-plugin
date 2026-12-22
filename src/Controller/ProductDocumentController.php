@@ -15,6 +15,7 @@ namespace BitExpert\SyliusProductDocumentPlugin\Controller;
 use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentVisibility;
 use BitExpert\SyliusProductDocumentPlugin\Entity\ProductDocument;
 use BitExpert\SyliusProductDocumentPlugin\Uploader\UploaderInterface;
+use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -40,6 +41,7 @@ final readonly class ProductDocumentController
         #[Autowire(service: 'bitexpert_product_document.uploader')]
         private UploaderInterface $uploader,
         private Security $security,
+        private ChannelContextInterface $channelContext,
     ) {
     }
 
@@ -49,6 +51,14 @@ final readonly class ProductDocumentController
         $document = $this->productDocumentRepository->find($id);
 
         if (null === $document) {
+            throw new NotFoundHttpException('Document not found.');
+        }
+
+        $product = $document->getProduct();
+        if (null === $product ||
+            !$product->isEnabled() ||
+            !$product->hasChannel($this->channelContext->getChannel())
+        ) {
             throw new NotFoundHttpException('Document not found.');
         }
 
