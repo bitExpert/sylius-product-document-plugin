@@ -1,19 +1,16 @@
-{% set product = hookable_metadata.context.product %}
+{% set visible_documents = hookable_metadata.context.visible_documents %}
 
 {% embed '@SyliusShop/shared/accordion/accordion_item_content.html.twig' with {accordion_item_id: 'documents'} %}
     {% block accordion_item_content %}
         <div class="list-group list-group-flush">
-            {% for document in product.productDocuments %}
-                {% set documentVisibility = document.documentVisibility.value %}
-                {% if documentVisibility == 'public' or (documentVisibility == 'logged_in' and app.user is not null) %}
-                    <a class="list-group-item list-group-item-action d-flex align-items-center justify-content-between pe-0"
-                    href="{{ path('bitexpert_product_document_shop_product_document_download', {id: document.id}) }}"
-                    target="_blank"
-                    >
-                        <span>{{ document.documentType.name }}</span>
-                        {{ ux_icon('tabler:file-download', {width: '25', height: '25', class: 'text-muted flex-shrink-0'}) }}
-                    </a>
-                {% endif %}
+            {% for document in visible_documents %}
+                <a class="list-group-item list-group-item-action d-flex align-items-center justify-content-between pe-0"
+                   href="{{ path('bitexpert_product_document_shop_product_document_download', {id: document.id}) }}"
+                   target="_blank"
+                >
+                    <span>{{ document.documentType.name }}</span>
+                    {{ ux_icon('tabler:file-download', {width: '25', height: '25', class: 'text-muted flex-shrink-0'}) }}
+                </a>
             {% endfor %}
         </div>
     {% endblock %}
