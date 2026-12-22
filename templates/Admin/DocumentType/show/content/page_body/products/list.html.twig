@@ -1,0 +1,55 @@
+{% set product_documents = hookable_metadata.context.resource.productDocuments %}
+
+{% set products = {} %}
+{% for product_document in product_documents %}
+    {% set product = product_document.product %}
+    {% set products = products|merge({('product_' ~ product.id): product}) %}
+{% endfor %}
+{% set products = products|sort((a, b) => a.name <=> b.name) %}
+
+<div class="card-body" {{ sylius_test_html_attribute('products') }}>
+    {% if products is empty %}
+        <div class="text-center text-muted py-4">
+            {{ ux_icon('tabler:package-off', {class: 'icon icon-lg mb-2 d-block mx-auto'}) }}
+            <p class="mb-0">{{ 'bitexpert_product_document.ui.no_products_using_document_type'|trans }}</p>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'sylius.ui.name'|trans }}</th>
+                        <th>{{ 'sylius.ui.code'|trans }}</th>
+                        <th>{{ 'bitexpert_product_document.ui.documents'|trans }}</th>
+                        <th class="w-1"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr {{ sylius_test_html_attribute('product', product.code) }}>
+                            <td>
+                                <a href="{{ path('sylius_admin_product_show', {id: product.id}) }}">{{ product.name }}</a>
+                            </td>
+                            <td>{{ product.code }}</td>
+                            <td>{{ product_documents|filter(product_document => product_document.product == product)|length }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ path('sylius_admin_product_show', {id: product.id}) }}"
+                                    class="btn btn-icon"
+                                    title="{{ 'sylius.ui.show'|trans }}"
+                                >
+                                    {{ ux_icon('tabler:eye', {class: 'icon'}) }}
+                                </a>
+                                <a href="{{ path('sylius_admin_product_update', {id: product.id}) }}"
+                                    class="btn btn-icon btn-outline-primary"
+                                    title="{{ 'sylius.ui.edit'|trans }}"
+                                >
+                                    {{ ux_icon('tabler:pencil', {class: 'icon'}) }}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>

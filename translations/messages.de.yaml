@@ -7,6 +7,8 @@ bitexpert_product_document:
         no_documents: Noch keine Dokumente zugewiesen.
         download_documents: Herunterladbare Dokumente
         download_file: Datei herunterladen
+        products_using_document_type: Produkte mit diesem Dokumenttyp
+        no_products_using_document_type: Noch keine Produkte verwenden diesen Dokumenttyp.
     form:
         product_document:
             document_type: Dokumenttyp

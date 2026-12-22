@@ -10,6 +10,10 @@ The **Product Document** Plugin for *Sylius* allows you to attach documents (e.g
 
 ![Create document types in the admin](docs/assets/document_types.png)
 
+### See which products are using the document type:
+
+![See which products are using the document type](docs/assets/document_type_details.png)
+
 ### Attach documents to a product:
 
 ![Attach documents to a product](docs/assets/attach_documents.png)
@@ -21,6 +25,7 @@ The **Product Document** Plugin for *Sylius* allows you to attach documents (e.g
 ## Features
 
 * Manage document types with translatable names and sortable positions
+* See at a glance which products use a document type on its detail page in the admin
 * Attach multiple documents to a product, organized by document type
 * Download documents in the storefront and in the admin
 * Control document visibility: public for all visitors or restricted to logged-in customers
