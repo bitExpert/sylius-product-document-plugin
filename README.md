@@ -29,6 +29,7 @@ The **Product Document** Plugin for *Sylius* allows you to attach documents (e.g
 * Attach multiple documents to a product, organized by document type
 * Download documents in the storefront and in the admin
 * Control document visibility: public for all visitors or restricted to logged-in customers
+* Configure which file types are allowed for uploads and set a maximum file size (see [Configuration](#configuration))
 
 ## Requirements
 
