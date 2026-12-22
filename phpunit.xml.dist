@@ -15,7 +15,7 @@
         <env name="APP_ENV" value="test"/>
     </php>
 
-    <source ignoreIndirectDeprecations="true">
+    <source>
         <include>
             <directory>src</directory>
         </include>
