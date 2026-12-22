@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class DocumentTypeController extends ResourceController
 {
@@ -44,6 +45,8 @@ final class DocumentTypeController extends ResourceController
         $documentTypesToUpdate = $data['documentTypes'] ?? [];
 
         if (in_array($request->getMethod(), ['POST', 'PUT', 'PATCH'], true) && $documentTypesToUpdate !== []) {
+            $positions = [];
+
             foreach ($documentTypesToUpdate as $item) {
                 if (!is_numeric($item['position'])) {
                     throw new HttpException(
@@ -52,11 +55,20 @@ final class DocumentTypeController extends ResourceController
                     );
                 }
 
-                /** @var DocumentTypeInterface $documentType */
                 $documentType = $this->repository->find($item['id']);
-                $documentType->setPosition((int) $item['position']);
-                $this->manager->flush();
+
+                if (!$documentType instanceof DocumentTypeInterface) {
+                    throw new NotFoundHttpException(sprintf('Document type with id "%s" not found.', $item['id']));
+                }
+
+                $positions[] = [$documentType, (int) $item['position']];
             }
+
+            foreach ($positions as [$documentType, $position]) {
+                $documentType->setPosition($position);
+            }
+
+            $this->manager->flush();
         }
 
         return new JsonResponse();
