@@ -14,6 +14,8 @@ namespace BitExpert\SyliusProductDocumentPlugin\Form\Type;
 
 use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentType;
 use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentVisibility;
+use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Sylius\Bundle\ResourceBundle\Form\Type\AbstractResourceType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -44,6 +46,10 @@ final class ProductDocumentType extends AbstractResourceType
                 'label' => false,
                 'class' => DocumentType::class,
                 'choice_label' => 'name',
+                'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
+                    ->createQueryBuilder('o')
+                    ->orderBy('o.position', 'ASC')
+                    ->addOrderBy('o.id', 'ASC'),
             ])
             ->add('file', FileType::class, [
                 'label' => false,

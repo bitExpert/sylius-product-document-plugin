@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Tests\BitExpert\SyliusProductDocumentPlugin\Integration\Form;
 
 use BitExpert\SyliusProductDocumentPlugin\Form\Type\ProductDocumentType;
+use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -51,6 +52,21 @@ final class ProductDocumentTypeTest extends KernelTestCase
 
         self::assertCount(1, $errors);
         self::assertStringContainsString('too large', $errors[0]->getMessage());
+    }
+
+    #[Test]
+    public function itSortsDocumentTypesByPosition(): void
+    {
+        /** @var FormFactoryInterface $formFactory */
+        $formFactory = self::getContainer()->get('form.factory');
+
+        $queryBuilder = $formFactory->create(ProductDocumentType::class)
+            ->get('documentType')
+            ->getConfig()
+            ->getOption('query_builder');
+
+        self::assertInstanceOf(QueryBuilder::class, $queryBuilder);
+        self::assertStringEndsWith('ORDER BY o.position ASC, o.id ASC', $queryBuilder->getDQL());
     }
 
     private function submitFile(string $name, string $content): FormErrorIterator
