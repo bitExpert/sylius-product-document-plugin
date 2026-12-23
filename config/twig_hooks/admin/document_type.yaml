@@ -19,3 +19,50 @@ sylius_twig_hooks:
             translations:
                 template: '@BitExpertSyliusProductDocumentPlugin/Admin/DocumentType/form/translations.html.twig'
                 priority: 0
+
+        'sylius_admin.document_type.show.content.header.title_block':
+            title:
+                template: '@SyliusAdmin/shared/crud/show/content/header/title_block/title.html.twig'
+                configuration:
+                    header: 'bitexpert_product_document.ui.document_type'
+                priority: 100
+            actions:
+                template: '@SyliusAdmin/shared/crud/common/content/header/title_block/actions.html.twig'
+                priority: 0
+
+        'sylius_admin.document_type.show.content.header.title_block.actions':
+            back:
+                template: '@SyliusAdmin/shared/crud/common/content/header/title_block/actions/cancel.html.twig'
+                priority: 10
+            edit:
+                template: '@SyliusAdmin/shared/crud/show/content/header/title_block/actions/edit.html.twig'
+                priority: 0
+
+        'sylius_admin.document_type.show.content':
+            page_body:
+                template: '@SyliusAdmin/product/show/content/page_body.html.twig'
+                priority: 0
+
+        'sylius_admin.document_type.show.content.page_body':
+            general:
+                template: '@SyliusAdmin/catalog_promotion/show/content/sections/general.html.twig'
+                priority: 100
+            products:
+                template: '@BitExpertSyliusProductDocumentPlugin/Admin/DocumentType/show/content/page_body/products.html.twig'
+                priority: 0
+
+        'sylius_admin.document_type.show.content.page_body.general':
+            code:
+                template: '@SyliusAdmin/catalog_promotion/show/content/sections/general/code.html.twig'
+                priority: 200
+            name:
+                template: '@SyliusAdmin/catalog_promotion/show/content/sections/general/name.html.twig'
+                priority: 100
+            position:
+                template: '@BitExpertSyliusProductDocumentPlugin/Admin/DocumentType/show/content/page_body/general/position.html.twig'
+                priority: 0
+
+        'sylius_admin.document_type.show.content.page_body.products':
+            list:
+                template: '@BitExpertSyliusProductDocumentPlugin/Admin/DocumentType/show/content/page_body/products/list.html.twig'
+                priority: 0

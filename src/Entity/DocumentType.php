@@ -44,7 +44,7 @@ class DocumentType implements DocumentTypeInterface
     private int $position = 0;
 
     /** @var Collection<int, ProductDocument> */
-    #[ORM\OneToMany(targetEntity: ProductDocument::class, mappedBy: 'documentType', cascade: ['all'], orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: ProductDocument::class, mappedBy: 'documentType')]
     private Collection $productDocuments;
 
     public function __construct()

@@ -16,6 +16,7 @@ use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentType;
 use Sylius\Bundle\GridBundle\Builder\Action\Action;
 use Sylius\Bundle\GridBundle\Builder\Action\CreateAction;
 use Sylius\Bundle\GridBundle\Builder\Action\DeleteAction;
+use Sylius\Bundle\GridBundle\Builder\Action\ShowAction;
 use Sylius\Bundle\GridBundle\Builder\Action\UpdateAction;
 use Sylius\Bundle\GridBundle\Builder\ActionGroup\ItemActionGroup;
 use Sylius\Bundle\GridBundle\Builder\ActionGroup\MainActionGroup;
@@ -59,6 +60,8 @@ final class DocumentTypeGrid
             )
             ->addActionGroup(
                 ItemActionGroup::create(
+                    ShowAction::create()
+                        ->setLabel('sylius.ui.details'),
                     UpdateAction::create(),
                     DeleteAction::create(),
                 ),
