@@ -15,6 +15,7 @@ namespace Tests\BitExpert\SyliusProductDocumentPlugin\Unit\Controller;
 use BitExpert\SyliusProductDocumentPlugin\Controller\DocumentTypeController;
 use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentType;
 use Doctrine\Persistence\ObjectManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Sylius\Bundle\ResourceBundle\Controller\AuthorizationCheckerInterface;
@@ -34,6 +35,7 @@ use Sylius\Resource\Factory\FactoryInterface;
 use Sylius\Resource\Metadata\MetadataInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class DocumentTypeControllerTest extends TestCase
@@ -79,6 +81,41 @@ final class DocumentTypeControllerTest extends TestCase
         }
 
         self::assertSame(0, $first->getPosition());
+    }
+
+    /** @return iterable<string, array{int|string}> */
+    public static function invalidPositionProvider(): iterable
+    {
+        yield 'negative integer' => [-1];
+        yield 'negative string' => ['-2'];
+        yield 'not numeric' => ['abc'];
+    }
+
+    #[Test]
+    #[DataProvider('invalidPositionProvider')]
+    public function itRejectsInvalidPositionsAndChangesNothing(int|string $position): void
+    {
+        $first = new DocumentType();
+        $second = new DocumentType();
+
+        $manager = $this->createMock(ObjectManager::class);
+        $manager->expects(self::never())->method('flush');
+
+        $controller = $this->createController([1 => $first, 2 => $second], $manager);
+
+        try {
+            $controller->updatePositionsAction($this->createRequest([
+                ['id' => 1, 'position' => 5],
+                ['id' => 2, 'position' => $position],
+            ]));
+            self::fail('Expected an HttpException.');
+        } catch (HttpException $exception) {
+            self::assertSame(Response::HTTP_NOT_ACCEPTABLE, $exception->getStatusCode());
+            self::assertSame(sprintf('Position "%s" is invalid.', $position), $exception->getMessage());
+        }
+
+        self::assertSame(0, $first->getPosition());
+        self::assertSame(0, $second->getPosition());
     }
 
     /** @param list<array{id: int, position: int|string}> $documentTypes */

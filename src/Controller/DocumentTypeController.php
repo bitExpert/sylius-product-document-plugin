@@ -48,7 +48,7 @@ final class DocumentTypeController extends ResourceController
             $positions = [];
 
             foreach ($documentTypesToUpdate as $item) {
-                if (!is_numeric($item['position'])) {
+                if (!is_numeric($item['position']) || $item['position'] < 0) {
                     throw new HttpException(
                         Response::HTTP_NOT_ACCEPTABLE,
                         sprintf('Position "%s" is invalid.', $item['position']),

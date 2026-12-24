@@ -1,6 +1,8 @@
 {% set product = hookable_metadata.context.product %}
 {% set product_documents = product.productDocuments is defined ? product.productDocuments.toArray : [] %}
-{% set visible_documents = product_documents|filter(document => document.documentVisibility.value == 'public' or app.user is not null) %}
+{% set visible_documents = product_documents
+    |filter(document => document.documentVisibility.value == 'public' or app.user is not null)
+    |sylius_sort_by('documentType.position') %}
 
 {% if visible_documents is not empty %}
     <div class="accordion-item">
