@@ -14,7 +14,6 @@ See [UPGRADE.md](UPGRADE.md) for the changes you may need to make when upgrading
 - [#67](https://github.com/bitExpert/sylius-product-document-plugin/pull/67) [Admin][Form][Fix] Require a file when adding a product document
 - [#66](https://github.com/bitExpert/sylius-product-document-plugin/pull/66) [Admin][Fix] Respond with 404 when updating positions of an unknown document type
 - [#63](https://github.com/bitExpert/sylius-product-document-plugin/pull/63) [Shop][Fix] Hide documents accordion when no document is visible
-- [#61](https://github.com/bitExpert/sylius-product-document-plugin/pull/61) [Migrations] Add PostgreSQL support
 - [#60](https://github.com/bitExpert/sylius-product-document-plugin/pull/60) [Admin][Form] Add configurable upload validation for product documents
 - [#59](https://github.com/bitExpert/sylius-product-document-plugin/pull/59) [Shop][Admin][Fix] Send correct Content-Type for document downloads
 - [#55](https://github.com/bitExpert/sylius-product-document-plugin/pull/55) [Admin][Form][Fix] Validate uniqueness of document type code
