@@ -1,11 +1,19 @@
 <?php
 
+/*
+ * This file is part of the Sylius Product Document package.
+ *
+ * (c) bitExpert AG
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
 declare(strict_types=1);
 
 namespace BitExpertSyliusProductDocumentPlugin;
 
 use Doctrine\DBAL\Schema\Schema;
-use Sylius\Bundle\CoreBundle\Doctrine\Migrations\AbstractMigration;
+use Doctrine\Migrations\AbstractMigration;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
@@ -14,7 +22,7 @@ final class Version20260628112557 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Rename product document columns and add document visibility';
+        return '';
     }
 
     public function up(Schema $schema): void

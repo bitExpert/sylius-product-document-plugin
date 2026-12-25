@@ -29,12 +29,12 @@ The **Product Document** Plugin for *Sylius* allows you to attach documents (e.g
 * Attach multiple documents to a product, organized by document type
 * Download documents in the storefront and in the admin
 * Control document visibility: public for all visitors or restricted to logged-in customers
+* Configure which file types are allowed for uploads and set a maximum file size (see [Configuration](#configuration))
 
 ## Requirements
 
 * PHP 8.4 or higher
 * Sylius 2.0 or higher
-* MySQL/MariaDB or PostgreSQL
 
 ## Installation
 
