@@ -58,20 +58,25 @@ your application:
 * `@BitExpertSyliusProductDocumentPlugin/Admin/Form/documentsTheme.html.twig`
 * `@BitExpertSyliusProductDocumentPlugin/Admin/DocumentType/_form.html.twig`
 
-### Product entity without `HasProductDocumentsTrait`
+### Custom document type repository
 
-New product documents are now validated together with the product, so a document row without a file shows a
-validation error instead of being dropped silently
-([#67](https://github.com/bitExpert/sylius-product-document-plugin/pull/67)). This works through `#[Assert\Valid]`
-on the `productDocuments` property of `HasProductDocumentsTrait`. If your product entity implements
-`HasProductDocumentsInterface` without using the trait, add the constraint to your property:
+The document type grid in the admin now calls `createListQueryBuilder()` on the document type repository
+([#53](https://github.com/bitExpert/sylius-product-document-plugin/pull/53)). If you configured your own
+repository for `bitexpert_product_document.document_type`, extend
+`BitExpert\SyliusProductDocumentPlugin\Repository\DocumentTypeRepository` or implement
+`BitExpert\SyliusProductDocumentPlugin\Repository\DocumentTypeRepositoryInterface`. Otherwise, the document type
+overview in the admin fails.
 
-```php
-use Symfony\Component\Validator\Constraints as Assert;
+### Changed constructors
 
-#[Assert\Valid]
-private Collection $productDocuments;
-```
+The following classes have new required constructor arguments. You only need to act if you define or decorate these
+services yourself or create the classes manually:
+
+* `BitExpert\SyliusProductDocumentPlugin\Form\Type\ProductDocumentType`: `$allowedMimeTypes`, `$maxSize`
+  ([#60](https://github.com/bitExpert/sylius-product-document-plugin/pull/60)) and `$requestStack`
+  ([#67](https://github.com/bitExpert/sylius-product-document-plugin/pull/67))
+* `BitExpert\SyliusProductDocumentPlugin\Controller\ProductDocumentController`: `$channelContext`
+  ([#71](https://github.com/bitExpert/sylius-product-document-plugin/pull/71))
 
 ### Changed behaviour
 
@@ -80,6 +85,12 @@ These changes need no action, but you may notice them after upgrading:
 * The plugin's admin pages now use the configured admin path (`%sylius_admin.path_name%`) instead of a hardcoded
   `/admin` ([#51](https://github.com/bitExpert/sylius-product-document-plugin/pull/51)). If you changed the admin
   path, the plugin's admin URLs change accordingly.
+* Documents in the shop are now sorted by the position of their document type
+  ([#68](https://github.com/bitExpert/sylius-product-document-plugin/pull/68)). You can change the order in the
+  document type overview in the admin.
+* A new document row without a file now shows a validation error in the product form instead of being dropped
+  silently ([#67](https://github.com/bitExpert/sylius-product-document-plugin/pull/67)). Existing documents can
+  still be saved without uploading their file again.
 * The shop download responds with 404 for documents of disabled products and of products that are not available in
   the current channel ([#71](https://github.com/bitExpert/sylius-product-document-plugin/pull/71)).
 * Only PDF files and images (JPEG, PNG, GIF, WebP) are shown in the browser. All other files, e.g. SVG or HTML, are

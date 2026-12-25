@@ -35,7 +35,6 @@ The **Product Document** Plugin for *Sylius* allows you to attach documents (e.g
 
 * PHP 8.4 or higher
 * Sylius 2.0 or higher
-* MySQL/MariaDB or PostgreSQL
 
 ## Installation
 
