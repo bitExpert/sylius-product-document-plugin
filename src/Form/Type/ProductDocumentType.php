@@ -14,6 +14,7 @@ namespace BitExpert\SyliusProductDocumentPlugin\Form\Type;
 
 use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentType;
 use BitExpert\SyliusProductDocumentPlugin\Entity\DocumentVisibility;
+use BitExpert\SyliusProductDocumentPlugin\Model\ProductDocumentInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Sylius\Bundle\ResourceBundle\Form\Type\AbstractResourceType;
@@ -21,7 +22,11 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 final class ProductDocumentType extends AbstractResourceType
 {
@@ -35,6 +40,7 @@ final class ProductDocumentType extends AbstractResourceType
         array $validationGroups,
         private readonly array $allowedMimeTypes,
         private readonly string|int $maxSize,
+        private readonly RequestStack $requestStack,
     ) {
         parent::__construct($dataClass, $validationGroups);
     }
@@ -69,6 +75,34 @@ final class ProductDocumentType extends AbstractResourceType
                 'label' => false,
                 'required' => true,
             ]);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        parent::configureOptions($resolver);
+
+        $resolver->setDefault('constraints', [
+            new Callback(
+                callback: $this->validateFile(...),
+                groups: ['Default', 'sylius'],
+            ),
+        ]);
+    }
+
+    private function validateFile(mixed $document, ExecutionContextInterface $context): void
+    {
+        if (!$document instanceof ProductDocumentInterface || $document->getPath() !== null || $document->hasFile()) {
+            return;
+        }
+
+        // Live component re-renders do not submit the selected file, only the final form submit does
+        if ($this->requestStack->getCurrentRequest()?->attributes->has('_live_component') === true) {
+            return;
+        }
+
+        $context->buildViolation('bitexpert_product_document.admin.form.product_document.file_required')
+            ->atPath('file')
+            ->addViolation();
     }
 
     public function getBlockPrefix(): string

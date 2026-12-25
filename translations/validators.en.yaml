@@ -5,3 +5,5 @@ bitexpert_product_document:
         code_required: Please enter a code
         code_unique: A document type with this code already exists
         name_required: Please enter a name
+      product_document:
+        file_required: Please select a file

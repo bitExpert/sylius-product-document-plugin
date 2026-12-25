@@ -32,6 +32,7 @@ return static function (ContainerConfigurator $container): void {
             [],
             param('bitexpert_product_document.upload.mime_types'),
             param('bitexpert_product_document.upload.max_size'),
+            service('request_stack'),
         ])
         ->tag('form.type');
 
